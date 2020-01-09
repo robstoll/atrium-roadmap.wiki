@@ -19,13 +19,15 @@ We see roughly three Personas using Atrium:
     fun <A, B> Expect<Either<A, B>>.isLeft(assertionCreator: Expect<A>.() -> Unit) =
         changeToLeft().addToInitial(assertionCreator)
 
-    private fun <A, B> Expect<Either<A, B>>.changeToLeft(): ChangedSubjectPostStep<Either<A, B>, A> {
-        return ExpectImpl.changeSubject.reportBuilder(this)
-            .withDescriptionAndRepresentation("is a", RawString.create("Left"))
-            .withCheck { it.isLeft() }
-            .withTransformation { (it as Left).a }
+    private fun <A, B> Expect<Either<A, B>>.changeToLeft(): ExtractedFeaturePostStep<Either<A, B>, A> =
+        ExpectImpl.feature.extractor(this)
+            .withDescription("value of Left")
+            .withRepresentationForFailure(RawString.create("❗❗ is not a Left"))
+            .withFeatureExtraction {
+                if (it is Left) Some(it.a) else None
+            }
+            .withoutOptions()
             .build()
-    }
     ```
 
 # Requirements
@@ -45,7 +47,7 @@ Reasons:
 Users should be able to replace certain parts of Atrium’s implementation. In particular, the Reporter, Translation and Assertions implementation should be replaceable. When the implementation is replaced globally, there is no “dangling” entry point that would use the un-replaced functionality. For example: If the user replaces the implementation of `Expect<Any>.toBe`, there is no version of `Expect<Any>.toBe` that could be used to access the old implementation.
 
 Reasons:
- - there may be implementation decisions that make sense for the Atrium but do not suit all users
+ - there may be implementation decisions that make sense for the main contributors of Atrium but do not suit all users
  - having multiple implementations of the same “thing” available can lead to subtle bugs
 
 ### R3: Combinable, Shareable Implementation Changes
