@@ -2,18 +2,18 @@ This page shall show which requirements Atrium wants to fulfil, why and for whom
 
 # Personas
 We see roughly three Personas using Atrium:
-1. **Newcomer**, a developer which uses only built-in functionality provided by Atrium's API => new assertion functions are only created by composing other assertion functions. This user would come up with something like:
+1. **Newcomer**, a developer which uses only built-in functionality provided by Atrium's API => new expectation functions are only created by composing other expectation functions. This user would come up with something like:
     ```kotlin
     fun <T: Date> Expect<T>.isBetween(lowerBoundInclusive: T, upperBoundExclusive: T) =
         isGreaterOrEquals(lowerBoundInclusive).and.isLessThan(upperBoundExclusive)
     ```
 
-2. **Long-term User**, a developer which uses Atrium but also invents new simple assertion functions. A user who uses Atrium already for a longer time. This user would come up with something like:
+2. **Long-term User**, a developer which uses Atrium but also invents new simple expectation functions. A user who uses Atrium already for a longer time. This user would come up with something like:
     ```kotlin
     fun Expect<Int>.isEven() = 
-        createAndAddAssertion("is", RawString.create("an even number")) { it % 2 == 0 }
+        createAndAppend("is", RawString.create("an even number")) { it % 2 == 0 }
     ```
-3. **Library author**, a developer which uses Atrium but also invents more complex assertion functions for own types. Could be a library author or someone which actually wants to understand Atrium fully to get most out of it. This user would come up with something like:
+3. **Library author**, a developer which uses Atrium but also invents more complex expectation functions for own types. Could be a library author or someone which actually wants to understand Atrium fully to get most out of it. This user would come up with something like:
     ```kotlin
     fun <A, B> Expect<Either<A, B>>.isLeft(): Expect<A> = changeToLeft().getExpectOfFeature()
     fun <A, B> Expect<Either<A, B>>.isLeft(assertionCreator: Expect<A>.() -> Unit) =
@@ -54,7 +54,7 @@ Reasons:
 *Must/shall*: shall   
 *For whom*: Library author   
 
-It should be possible for non-Atrium maintainers (third party if you like) to publish implementations which extend Atrium. They should also be able to provide alternative implementations (covered by R2) for components such as a Reporter but also for a single assertion function.
+It should be possible for non-Atrium maintainers (third party if you like) to publish implementations which extend Atrium. They should also be able to provide alternative implementations (covered by R2) for components such as a Reporter but also for a single expectation function.
 
 Reasons:
  - Multiple users might have the same need from Atrium, while we as maintainers of Atrium do not want to fulfil it in Atrium itself. Users should then be able to share alternative implementations.
@@ -73,7 +73,7 @@ Reasons:
 *Must/shall*: must   
 *For whom*: Newcomer
 
-All assertions should have predictable behaviour. By reading source code written with Atrium’s API, the average Kotlin developer who does not know Atrium can understand what is being tested on what.
+All expectation functions should have predictable behaviour. By reading source code written with Atrium’s API, the average Kotlin developer who does not know Atrium can understand what is being tested on what.
 
 Reasons:
  - code reviews are crucial to detect errors in test logic (and thereby potentially in the tested logic)
@@ -82,20 +82,20 @@ Reasons:
 *Must/shall*: shall   
 *For whom*: all
 
-When possible, and to the extent possible, users should be able to understand what they need to do in order to fix an assertion failure by just reading the assertion’s failure description.
+When possible, and to the extent possible, users should be able to understand what they need to do in order to fix an expectation failure by just reading the expectation’s failure description.
 
 Reasons:
- - the more obvious the mistake is after reading an assertion’s failure description, the less time for manual debugging is needed and ergo the more useful Atrium becomes.
+ - the more obvious the mistake is after reading an expectation’s failure description, the less time for manual debugging is needed and ergo the more useful Atrium becomes.
 
 ### R7: Completeness
 *Must/shall*: shall   
 *For whom*: all
 
-Atrium’s users should expect that Atrium will offer a convenient way to specify assertions for most situations they will encounter. Atrium should hence offer an assertion function for anything one can reasonably expect to happen frequently when programming in Kotlin.
+Atrium’s users should expect that Atrium will offer a convenient way to specify expectations for most situations they will encounter. Atrium should hence offer expectation functions for anything one can reasonably expect to happen frequently when programming in Kotlin.
 
 Reasons:
- - maintainers need to weigh usefulness against maintenance effort. But an assertion function should never be dismissed if it is reasonably likely to be useful
- - Having an assertion function at hand for almost every use case increases developers’ trust in Atrium.
+ - maintainers need to weigh usefulness against maintenance effort. But an expectation function should never be dismissed if it is reasonably likely to be useful
+ - Having an expectation function at hand for almost every use case increases developers’ trust in Atrium.
 
 ### R8: Minimalistic
 *Must/shall*: must   
@@ -116,12 +116,13 @@ Reasons:
 *For whom*: all
 
 Similar to [R1 Separation of infix and fluent API](#r1-separation-of-infix-and-fluent-api).
-In an ideal world there would be just one way to write an assertion. Which means:
+In an ideal world there would be just one way to write an expectation. Which means:
 - no negation operator
 - alias shouldn't be used in most cases 
 - shortcuts are only justified if they are used very regularly
 - shortcuts and aliases should be described accordingly in KDOC and point to the other version
-- incorporate runtime checks to catch misuses and point to the other implementaiotn
+- incorporate runtime checks to catch misuses and point to the other implementation
+- no or operator
 
 Reasons:
 - the learning curve is higher as there are multiple ways of achieving the same
